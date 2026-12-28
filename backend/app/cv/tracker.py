@@ -17,6 +17,48 @@ import os
 from typing import List, Dict, Tuple, Optional, Set
 import cv2
 import numpy as np
+
+# Ensure lap.lapjv is available and immune to Windows Smart App Control unsigned binary blocks
+try:
+    import lap
+    lap.lapjv(np.zeros((1, 1), dtype=np.float64), cost_limit=1.0, return_cost=False)
+except Exception:
+    import sys
+    from scipy.optimize import linear_sum_assignment
+
+    def _scipy_lapjv(cost, extend_cost=True, cost_limit=float('inf'), return_cost=False):
+        cost = np.asarray(cost, dtype=np.float64)
+        N, M = cost.shape
+        if N == 0 or M == 0:
+            x = np.full(N, -1, dtype=np.int32)
+            y = np.full(M, -1, dtype=np.int32)
+            return (0.0, x, y) if return_cost else (x, y)
+
+        row_ind, col_ind = linear_sum_assignment(cost)
+        x = np.full(N, -1, dtype=np.int32)
+        y = np.full(M, -1, dtype=np.int32)
+        total_cost = 0.0
+
+        for r, c in zip(row_ind, col_ind):
+            val = cost[r, c]
+            if val <= cost_limit:
+                x[r] = c
+                y[c] = r
+                total_cost += float(val)
+
+        if return_cost:
+            return total_cost, x, y
+        return x, y
+
+    class _MockLap:
+        LARGE = 1 << 30
+        FP_1 = 1
+        FP_2 = 2
+        FP_DYNAMIC = 3
+        lapjv = staticmethod(_scipy_lapjv)
+
+    sys.modules['lap'] = _MockLap()
+
 from ultralytics import YOLO
 
 from backend.app.schemas.cv import (

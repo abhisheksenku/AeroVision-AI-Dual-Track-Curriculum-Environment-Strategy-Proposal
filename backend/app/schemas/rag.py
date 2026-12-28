@@ -5,8 +5,8 @@ AeroVision AI - RAG Vector Database Pydantic Schemas
 Data contracts for semantic retrieval over statutory drone & safety regulations.
 """
 
-from typing import List, Optional
-from pydantic import BaseModel, Field
+from typing import List, Optional, Any
+from pydantic import BaseModel, Field, field_validator
 
 
 class RegulatoryCitation(BaseModel):
@@ -36,6 +36,13 @@ class AugmentedInfraction(BaseModel):
     severity: str
     details: str
     citations: List[RegulatoryCitation] = Field(default_factory=list)
+
+    @field_validator("track_id", mode="before")
+    @classmethod
+    def parse_track_id(cls, v: Any) -> int:
+        if isinstance(v, bytes):
+            return int.from_bytes(v, "little")
+        return int(v)
 
 
 class MissionRAGContextResponse(BaseModel):

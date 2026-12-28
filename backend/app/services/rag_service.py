@@ -196,11 +196,22 @@ class AeroVisionRAGService:
         """Augments a list of violation records with matching statutory citations."""
         augmented = []
         for v in violations:
-            t_id = getattr(v, "track_id", 0)
-            c_name = getattr(v, "class_name", "entity")
-            r_type = getattr(v, "rule_type", "VIOLATION")
-            sev = getattr(v, "severity", "WARNING")
-            det = getattr(v, "details", "")
+            raw_tid = getattr(v, "track_id", 0)
+            if isinstance(raw_tid, bytes):
+                try:
+                    t_id = int.from_bytes(raw_tid, "little")
+                except Exception:
+                    t_id = 0
+            else:
+                try:
+                    t_id = int(raw_tid)
+                except Exception:
+                    t_id = 0
+
+            c_name = str(getattr(v, "class_name", "entity"))
+            r_type = str(getattr(v, "rule_type", "VIOLATION"))
+            sev = str(getattr(v, "severity", "WARNING"))
+            det = str(getattr(v, "details", ""))
 
             query = f"{c_name} {r_type} {det}"
             citations = self.search_regulations(query=query, top_k=2)

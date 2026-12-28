@@ -172,13 +172,26 @@ export default function App() {
             <MissionSummaryCards analytics={analytics} />
 
             {selectedJob && (
-              <div className="p-4 rounded-xl bg-slate-900/70 border border-slate-800 text-xs space-y-2">
-                <div className="text-slate-300 font-semibold">Active Mission Details</div>
+              <div className="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs space-y-2.5 shadow-sm">
+                <div className="flex items-center justify-between text-slate-300 font-semibold">
+                  <span>Active Mission Status</span>
+                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono border font-bold ${
+                    selectedJob.status === 'COMPLETED'
+                      ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                      : 'bg-sky-500/10 text-sky-400 border-sky-500/20'
+                  }`}>
+                    {selectedJob.status}
+                  </span>
+                </div>
                 <div className="grid grid-cols-2 gap-2 text-slate-400 font-mono text-[11px]">
-                  <div>File: <span className="text-slate-200">{selectedJob.filename}</span></div>
-                  <div>Status: <span className="text-sky-400 font-bold">{selectedJob.status}</span></div>
+                  <div>File: <span className="text-slate-200 truncate block">{selectedJob.filename}</span></div>
                   <div>Frames: <span className="text-slate-200">{selectedJob.processed_frames} / {selectedJob.total_frames || 'N/A'}</span></div>
-                  <div>Progress: <span className="text-emerald-400 font-bold">{selectedJob.progress_percent}%</span></div>
+                </div>
+                <div className="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+                  <div
+                    className="bg-emerald-500 h-1.5 rounded-full transition-all duration-300"
+                    style={{ width: `${selectedJob.progress_percent}%` }}
+                  />
                 </div>
               </div>
             )}

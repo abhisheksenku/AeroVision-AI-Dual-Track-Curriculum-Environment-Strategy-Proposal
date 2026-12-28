@@ -120,17 +120,20 @@ def process_video_job(job_id: str, model_path: str = "models/weights/yolo11n.pt"
 
             # Save individual violation records
             for v in summary.violations_log:
+                # Ensure native Python types for SQLite compatibility
+                e_id = int(v.event_id)
+                t_id = int(v.track_id)
                 v_record = ViolationEventRecord(
                     job_id=job.job_id,
-                    event_id=v.event_id,
-                    rule_type=v.rule_type,
-                    track_id=v.track_id,
-                    class_name=v.class_name,
-                    timestamp_sec=v.timestamp_sec,
-                    severity=v.severity,
-                    details=v.details,
-                    location_x=v.location[0],
-                    location_y=v.location[1]
+                    event_id=e_id,
+                    rule_type=str(v.rule_type),
+                    track_id=t_id,
+                    class_name=str(v.class_name),
+                    timestamp_sec=float(v.timestamp_sec),
+                    severity=str(v.severity),
+                    details=str(v.details),
+                    location_x=float(v.location[0]),
+                    location_y=float(v.location[1])
                 )
                 session.add(v_record)
 

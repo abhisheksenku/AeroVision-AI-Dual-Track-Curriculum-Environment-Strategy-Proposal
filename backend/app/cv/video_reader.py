@@ -171,10 +171,15 @@ class VideoWriterWrapper:
         self.output_path = output_path
         os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
         
-        # 'mp4v' codec works reliably on Windows across standard OpenCV distributions
-        fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+        # 'avc1' (H.264) enables seamless native HTML5 playback in Chrome/Edge browsers
+        fourcc = cv2.VideoWriter_fourcc(*'avc1')
         self._writer = cv2.VideoWriter(output_path, fourcc, fps, (width, height))
         
+        # Fallback to mp4v if avc1 encoder is not initialized
+        if not self._writer.isOpened():
+            fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+            self._writer = cv2.VideoWriter(output_path, fourcc, fps, (width, height))
+
         if not self._writer.isOpened():
             raise RuntimeError(f"Failed to initialize VideoWriter at: {output_path}")
 
